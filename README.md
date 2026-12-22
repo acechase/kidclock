@@ -100,9 +100,7 @@ tools/deploy.sh --set-home    # same, then make it HOME + kiosk via ~/unmetaport
 Needs JDK 17 and an Android SDK with build-tools 36 and platform 34; `tools/env.sh` finds them. Set `PORTAL_SERIAL` to
 choose between several Portals. The `tools/test-*.sh` scripts ring an alarm, open a page or show any design on the Portal.
 
-## Device notes
-- Reinstalling a HOME app clears the default HOME; `tools/deploy.sh --set-home` re-applies it.
-- Task lock (`am task lock`) does not survive reboot, but the HOME setting does, so the clock still comes up on boot.
+## Troubleshooting
 - If a freshly installed app dies with "failed to attach" / "No pending application record" in logcat, the 64-bit
   zygote socket in system_server is desynchronized. A normal `adb reboot` fixes it. Never factory reset.
 - The Portal's own "Screen Lock code" was a real Android keyguard credential; it was cleared with
