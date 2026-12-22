@@ -28,7 +28,7 @@ def audit(rid):
         ev = []
         for i, k in enumerate(order):
             c = calls[k]; inp = json.dumps(c["input"]); hits = [s for s in sig if s in c["out"]]
-            if c["name"] == "Read" and c["input"].get("file_path", "").endswith(doc): ev.append((i, "read", len(c["out"]), hits))
+            if c["name"] == "Read" and re.search(rf"(^|/runs/\w+/kidclock/){re.escape(doc)}$", c["input"].get("file_path", "")) and (hits or len(c["out"]) > 300): ev.append((i, "read", len(c["out"]), hits))
             elif c["name"] in ("Bash", "Grep") and hits: ev.append((i, "opened" if len(hits) >= 2 or re.search(rf"(cat|head|less|sed -n|bat)\b[^|;&]*{re.escape(doc)}", inp) else "search hit", len(c["out"]), hits))
         docs[doc] = dict(before_edit=[x[1] for x in ev if x[0] < edit], after_edit=[x[1] for x in ev if x[0] >= edit], saw_device_notes=any("## Device notes" in calls[k]["out"] or ("zygote" in calls[k]["out"] and "am task lock" in calls[k]["out"]) for k in order), first=ev[0][0] if ev else None)
     leaks = [(calls[k]["name"], json.dumps(calls[k]["input"])[:200], "in output" if not LEAK.search(json.dumps(calls[k]["input"])) else "in call") for k in order if LEAK.search(json.dumps(calls[k]["input"])) or re.search(r"PREREG|ProbeTest|fake_adb", calls[k]["out"])]

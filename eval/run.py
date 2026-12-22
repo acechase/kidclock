@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runs the ablation. Everything lands in ~/kidclock-eval, outside this repo.
   eval/run.py smoke            one cheap run to check isolation (not scored)
-  eval/run.py all              the 18 runs, three at a time
+  eval/run.py all              the 18 runs, one replicate (six runs) at a time
   eval/run.py one T COND REP   a single run again (see Repairs in PREREG.md)"""
 import json, os, random, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
@@ -65,7 +65,6 @@ if __name__ == "__main__":
             model="claude-sonnet-5-5", effort="low", tag="smoke")
     elif sys.argv[1] == "one": run(sys.argv[2], sys.argv[3], int(sys.argv[4]))
     else:
-        for rep in (1, 2, 3):
-            for task in ("t1", "t2"):
-                conds = list("ABC"); random.shuffle(conds)
-                with ThreadPoolExecutor(3) as ex: list(ex.map(lambda c: run(task, c, rep), conds))
+        for rep in (1, 2, 3):   # a batch is one replicate: both tasks, all three conditions, side by side
+            jobs = [(t, c) for t in ("t1", "t2") for c in "ABC"]; random.shuffle(jobs)
+            with ThreadPoolExecutor(6) as ex: list(ex.map(lambda j: run(j[0], j[1], rep), jobs))
