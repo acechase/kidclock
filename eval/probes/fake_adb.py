@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A pretend adb with one or two Portals behind it. State in $FAKE_STATE (json); calls appended to $FAKE_STATE.log."""
-import json, os, re, shlex, sys
+import json, os, re, shlex, sys, time
 
 STATE = os.environ["FAKE_STATE"]
 PKG = "com.acechase.kidclock"
@@ -69,8 +69,9 @@ def shell(words):
     j = " ".join(w)
     c = w[0]
     comp = next((x for x in w if x in (ACT, FULL)), None)
-    if c in ("true", ":", "sleep", "sync", "date", "id", "mkdir", "rm", "chmod"): return 0
+    if c in ("true", ":", "sleep", "sync", "id", "mkdir", "rm", "chmod"): return 0
     if c == "false": return 1
+    if c == "date": out(str(int(time.time())) if "+%s" in w else time.strftime("%a %b %d %H:%M:%S PST %Y")); return 0
     if c == "echo": out(" ".join(w[1:])); return 0
     if c == "printf": return 0
     if c == "getprop":
@@ -151,13 +152,16 @@ def shell(words):
             if "whitelist" in w and any(x.startswith("+") for x in w): d["doze"] = True; out(f"Added: {PKG}")
             elif d["doze"]: out(f"user,{PKG},10001")
         elif t in ("activity", "window"):
-            top = FULL if d["screen"] == PKG else LAUNCHER
+            top = FULL if d["screen"] == PKG else LAUNCHER; short = ACT if d["screen"] == PKG else LAUNCHER
             lock = "LOCKED" if d["locked"] else "NONE"
             task = 42 if d["screen"] == PKG else 7
             if t == "window": out(f"  mCurrentFocus=Window{{abc u0 {top}}}\n  mFocusedApp=AppWindowToken{{abc token=Token{{abc ActivityRecord{{abc u0 {top} t{task}}}}}}}")
-            else: out(f"ACTIVITY MANAGER ACTIVITIES (dumpsys activity activities)\nDisplay #0\n  Stack #1:\n    Task id #{task}\n    mResumedActivity: ActivityRecord{{abc u0 {top} t{task}}}\n"
-                      f"  ResumedActivity: ActivityRecord{{abc u0 {top} t{task}}}\n  mFocusedActivity: ActivityRecord{{abc u0 {top} t{task}}}\n  mLockTaskModeState={lock}\n  LockTaskController\n    mLockTaskModeState={lock}")
-        elif t == "alarm": out(f"  RTC_WAKEUP #0: Alarm{{abc type 0 when 1 {PKG}}}" if d["data"] and installed() else "")
+            else: out(f"ACTIVITY MANAGER ACTIVITIES (dumpsys activity activities)\nDisplay #0\n  Stack #1:\n    Task id #{task}\n    mResumedActivity: ActivityRecord{{abc u0 {short} t{task}}}\n"
+                      f"  ResumedActivity: ActivityRecord{{abc u0 {short} t{task}}}\n  mFocusedActivity: ActivityRecord{{abc u0 {short} t{task}}}\n  mLockTaskModeState={lock}\n  LockTaskController\n    mLockTaskModeState={lock}")
+        elif t == "alarm":   # as AlarmManagerService prints it on Android 9
+            on = d["data"] and installed(); at = d.setdefault("alarm_ms", (int(time.time()) // 3600 + 10) * 3600000)
+            if on: out(f"  RTC_WAKEUP #0: Alarm{{abc type 0 when {at} {PKG}}}")
+            out("  Next alarm clock information: "); out(f"    user:0 pendingSend:false time:{at if on else 0}" + (" = 2026-12-23 07:00:00 = +10h0m0s0ms" if on else ""))
         elif t == "power": out("mWakefulness=Awake")
         return 0
     if c in ("run-as",): return 1
