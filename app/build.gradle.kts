@@ -49,3 +49,9 @@ dependencies {
     // Draws the looks and backgrounds for real on the JVM (looks/DesignRenderTest).
     testImplementation("org.robolectric:robolectric:4.14.1")
 }
+
+// The tests in repo/ read these, so a change to any of them has to run the tests again.
+tasks.withType<Test>().configureEach {
+    inputs.files(rootProject.files("README.md", "FONTS.md"), rootProject.fileTree("tools"), fileTree("src/main"), "build.gradle.kts")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}
