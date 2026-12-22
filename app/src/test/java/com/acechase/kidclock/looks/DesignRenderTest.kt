@@ -29,8 +29,8 @@ class DesignRenderTest {
         private val px = IntArray(W * H).also { bitmap.getPixels(it, 0, W, 0, 0, W, H) }
         private fun lit(p: Int) = Color.red(p) + Color.green(p) + Color.blue(p) > 30
         val litCount = px.count { lit(it) }
-        /** Lit pixels that are not amber: too much blue for a dark bedroom. */
-        val notAmber = px.count { lit(it) && Color.blue(it) > Color.red(it) * 0.6 + 6 }
+        /** Lit pixels outside the hue of ClockFace.NIGHT_TEXT, bright or dim. */
+        val notAmber = px.count { lit(it) && (Color.green(it) > Color.red(it) * 0.65 + 8 || Color.blue(it) > Color.red(it) * 0.35 + 8) }
         val litAtSides = px.indices.count { lit(px[it]) && (it % W < 4 || it % W >= W - 4) }
         val luminance = px.sumOf { 0.2126 * Color.red(it) + 0.7152 * Color.green(it) + 0.0722 * Color.blue(it) } / 255 / px.size
     }

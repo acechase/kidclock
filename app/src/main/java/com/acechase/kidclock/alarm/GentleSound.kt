@@ -89,7 +89,7 @@ enum class GentleSound(override val id: String, override val title: String, over
                 val s = i.toDouble() / SAMPLE_RATE
                 val swell = 0.5 + 0.5 * sin(2 * PI * 0.12 * s + 1.0)
                 val fade = if (s > length - 2.0) (length - s) / 2.0 else 1.0
-                mix[i] += breeze[i] * 0.25 * swell * fade
+                mix[i] = (mix[i] + breeze[i] * 0.25 * swell) * fade   // a late tube is still ringing; fade it too so loops are seamless
             }
             return toPcm(mix)
         }
@@ -138,7 +138,7 @@ enum class GentleSound(override val id: String, override val title: String, over
             val pad = doubleArrayOf(130.81, 196.00, 329.63)
             for (i in mix.indices) {
                 val s = i.toDouble() / SAMPLE_RATE
-                val edge = minOf(1.0, s / 1.5, (length - s) / 1.5).coerceAtLeast(0.0)
+                val edge = minOf(1.0, s / 1.5, (length - 0.3 - s) / 1.5).coerceAtLeast(0.0)
                 val trem = 0.85 + 0.15 * sin(2 * PI * 0.2 * s)
                 var v = 0.0
                 for (f in pad) v += sin(2 * PI * f * s)
