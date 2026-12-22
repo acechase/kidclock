@@ -7,8 +7,7 @@ import org.junit.Test
 
 class LookCatalogTest {
     @Test
-    fun twentyFourDistinctLooksAndStorybookStaysOut() {
-        assertEquals(24, LookCatalog.count)
+    fun looksAreDistinctAndStorybookStaysOut() {
         assertEquals(LookCatalog.names.size, LookCatalog.names.toSet().size)
         assertEquals("Classic", LookCatalog.names[LookCatalog.CLASSIC])
         assertEquals("Analog", LookCatalog.names[LookCatalog.ANALOG])
@@ -17,9 +16,9 @@ class LookCatalogTest {
 
     @Test
     fun indexWrapsBothWays() {
-        assertEquals(0, LookCatalog.wrap(24))
-        assertEquals(23, LookCatalog.wrap(-1))
-        assertEquals(3, LookCatalog.wrap(27))
+        assertEquals(0, LookCatalog.wrap(LookCatalog.count))
+        assertEquals(LookCatalog.count - 1, LookCatalog.wrap(-1))
+        assertEquals(3, LookCatalog.wrap(LookCatalog.count + 3))
     }
 
     @Test

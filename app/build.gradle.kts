@@ -31,7 +31,10 @@ android {
     // The Vosk model is shipped uncompressed so it can be streamed out of the APK quickly.
     androidResources { noCompress += listOf("fst", "mdl", "ie", "mat", "dubm", "stats", "int", "conf", "txt") }
     packaging { jniLibs.useLegacyPackaging = true }
-    lint { checkReleaseBuilds = false; abortOnError = false }
+    testOptions { unitTests.isIncludeAndroidResources = true }
+    // CI runs lintDebug to keep the app within Android 9. It cannot run against the SDK that ships with Unity,
+    // whose oddly named android-37.0 platform folder crashes it, so release builds skip it.
+    lint { checkReleaseBuilds = false; abortOnError = true; checkOnly += "NewApi" }
 }
 
 dependencies {
@@ -43,4 +46,12 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     // Real org.json for JVM unit tests; android.jar only has stubs.
     testImplementation("org.json:json:20240303")
+    // Draws the looks and backgrounds for real on the JVM (looks/DesignRenderTest).
+    testImplementation("org.robolectric:robolectric:4.14.1")
+}
+
+// The tests in repo/ read these, so a change to any of them has to run the tests again.
+tasks.withType<Test>().configureEach {
+    inputs.files(rootProject.files("README.md", "FONTS.md"), rootProject.fileTree("tools"), fileTree("src/main"), "build.gradle.kts")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 }
