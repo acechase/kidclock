@@ -14,3 +14,5 @@ export ANDROID_SDK_ROOT="$ANDROID_HOME"
 export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH"
 # The Portal's adb serial. Defaults to the first (or only) device adb can see; set PORTAL_SERIAL to pin one.
 export PORTAL_SERIAL="${PORTAL_SERIAL:-$(adb devices 2>/dev/null | awk 'NR>1 && $2=="device" {print $1; exit}')}"
+# Plain adb follows ANDROID_SERIAL, so unmetaportal's scripts, which take no serial, reach the same Portal.
+if [ -n "$PORTAL_SERIAL" ]; then export ANDROID_SERIAL="$PORTAL_SERIAL"; fi

@@ -48,6 +48,14 @@ class DocsTest {
         assertEquals(listOf("faces:") + numbered(ClockFace.NAMES) + "looks:" + numbered(LookCatalog.names), out)
     }
 
+    /** With two Portals attached, deploy.sh --set-home must not install on one and leave the kiosk script unable to choose. */
+    @Test
+    fun plainAdbTalksToTheChosenPortal() {
+        val run = ProcessBuilder("bash", "-c", ". tools/env.sh; echo \"\$ANDROID_SERIAL\"").directory(Repo.root).redirectErrorStream(true)
+        run.environment().apply { put("PORTAL_SERIAL", "KIDS-ROOM"); remove("ANDROID_SERIAL") }
+        assertEquals("KIDS-ROOM", run.start().inputStream.bufferedReader().readText().trim().lines().last())
+    }
+
     /** "Sixteen", "Twenty-four". */
     private fun words(n: Int): String {
         val ones = listOf("", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen",

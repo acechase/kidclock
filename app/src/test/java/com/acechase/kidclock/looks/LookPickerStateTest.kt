@@ -114,7 +114,7 @@ class LookPickerStateTest {
     fun swipesStepThroughTheLooksAndWrap() {
         val t = holdUntilOpen()
         assertEquals("swipe left goes forward", 1, s.nextLook(current = 0, step = s.swipe(-300f, t + 100)!!))
-        assertEquals("swipe right goes back", 23, s.nextLook(current = 0, step = s.swipe(300f, t + 200)!!))
-        assertEquals(0, s.nextLook(23, 1))
+        assertEquals("swipe right goes back", LookCatalog.count - 1, s.nextLook(current = 0, step = s.swipe(300f, t + 200)!!))
+        assertEquals(0, s.nextLook(LookCatalog.count - 1, 1))
     }
 }
